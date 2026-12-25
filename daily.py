@@ -1,10 +1,16 @@
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
+import os,json
 today=datetime.now(timezone(timedelta(hours=8))).date()
 root=Path('notes')
 p=root/f'{today}.md'
 if not p.exists():
     used={x.read_text().splitlines()[0] for x in root.glob('*.md')}
+    for draft in json.loads(os.environ.get('STOCK') or '[]'):
+        if draft.startswith('# 如何') and draft.splitlines()[0] not in used:
+            p.write_text(draft)
+            break
+if not p.exists():
     for line in Path('reserve.txt').read_text().splitlines():
         title,*body=line.split('|')
         if '# '+title not in used:
