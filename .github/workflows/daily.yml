@@ -1,0 +1,24 @@
+name: Daily
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 2,8 * * *'
+permissions:
+  contents: write
+concurrency: daily
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 daily.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: |
+          git config user.name Yiheng-guo
+          git config user.email 323401763+Yiheng-guo@users.noreply.github.com
+          git add README.md notes/
+          git diff --cached --quiet && exit 0
+          git commit -m "每日练习 · $(TZ=Asia/Shanghai date +%F) · 自动编排"
+          git push
