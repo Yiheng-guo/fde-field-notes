@@ -1,0 +1,24 @@
+name: Reconcile calendar
+on:
+  schedule:
+    - cron: '13 2,6,14 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: daily
+jobs:
+  reconcile:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: |
+          git config user.name Yiheng-guo
+          git config user.email 323401763+Yiheng-guo@users.noreply.github.com
+          python3 repair.py
+        env:
+          TZ: Asia/Shanghai
+          GH_TOKEN: ${{ github.token }}
+          STOCK: ${{ vars.FDE_STOCK }}
