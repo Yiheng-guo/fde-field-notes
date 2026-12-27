@@ -1,7 +1,11 @@
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
 import os,json
-today=datetime.now(timezone(timedelta(hours=8))).date()
+now=datetime.now(timezone(timedelta(hours=8)))
+if os.getenv("GITHUB_ACTIONS") and now.hour<17:
+    print("尚未到本地整理结束时间，保留当天发布机会")
+    raise SystemExit(0)
+today=now.date()
 root=Path('notes')
 p=root/f'{today}.md'
 if not p.exists():
