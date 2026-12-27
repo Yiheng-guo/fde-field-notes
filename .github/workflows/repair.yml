@@ -21,4 +21,5 @@ jobs:
         env:
           TZ: Asia/Shanghai
           GH_TOKEN: ${{ github.token }}
+          EXTRA: ${{ vars.FDE_EXTRA }}
           STOCK: ${{ vars.FDE_STOCK }}

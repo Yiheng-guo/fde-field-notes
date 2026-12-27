@@ -20,12 +20,8 @@ def repair(day):
     text=index.read_text() if index.exists() else f'# {day:%Y 年 %m 月} · 手记原文索引\n\n时间按北京时间记录，补发稿单独标注。\n\n'
     if str(p) in text:return 'pending'
     if not p.exists():
-        used={x.read_text().splitlines()[0] for x in Path('notes').glob('*.md')}
-        pool=json.loads(os.environ.get('STOCK') or '[]')
-        for line in Path('reserve.txt').read_text().splitlines():
-            title,*body=line.split('|')
-            pool.append('# '+title+'\n\n*方法笔记 · 存稿*\n\n'+'\n\n'.join(body)+'\n')
-        body=next((b for b in pool if b.startswith('# ') and b.splitlines()[0] not in used),None)
+        from pool import available
+        body=next(available(),None)
         if not body:return 'empty'
         p.write_text(body+f'\n\n归档日 {day}，实际补发于 {now:%Y-%m-%d %H:%M}（北京时间）。\n')
         title=body.splitlines()[0][2:]
